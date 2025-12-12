@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Half of Half of Half Puzzle</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .square-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .square {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 3px solid #5DADE2;
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        
+        .half-left {
+            grid-column: 1;
+            grid-row: 1 / 3;
+            border-right: 3px solid #5DADE2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quarter-top-right {
+            grid-column: 2;
+            grid-row: 1;
+            border-bottom: 3px solid #5DADE2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .eighth-top-left {
+            border-right: 3px solid #5DADE2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .eighth-top-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quarter-bottom-right {
+            grid-column: 2;
+            grid-row: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        input {
+            width: 70%;
+            height: 40px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #5DADE2;
+        }
+        
+        .given {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+        }
+        
+        .incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+        }
+        
+        .button-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        button {
+            background-color: #5DADE2;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        
+        button:hover {
+            background-color: #3498DB;
+        }
+        
+        .feedback {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Half of Half of Half Puzzle</h1>
+    </div>
+    
+    <div class="instructions">
+        <p><strong>Instructions:</strong> We kept dividing a square in half repeatedly. Write the correct numbers in the empty boxes.</p>
+    </div>
+    
+    <div class="puzzle-grid" id="puzzleGrid">
+        <!-- Puzzles will be generated here -->
+    </div>
+    
+    <div class="button-container">
+        <button onclick="checkAnswers()">Check Answers</button>
+        <button onclick="resetPuzzle()">Reset</button>
+    </div>
+    
+    <div class="feedback" id="feedback"></div>
+    
+    <script>
+        function generatePuzzles() {
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = '';
+            
+            // Generate 4 random puzzles
+            for (let i = 0; i < 4; i++) {
+                // Start with a random eighth value (between 1 and 50)
+                const eighth = Math.floor(Math.random() * 50) + 1;
+                const quarter = eighth * 2;
+                const half = quarter * 2;
+                
+                // Randomly choose which box to show as "given"
+                const givenPosition = Math.floor(Math.random() * 4); // 0=eighth1, 1=eighth2, 2=quarter, 3=half
+                
+                const container = document.createElement('div');
+                container.className = 'square-container';
+                
+                let html = '<div class="square">';
+                
+                // Half (left side)
+                html += '<div class="half-left">';
+                if (givenPosition === 3) {
+                    html += `<span class="given">${half}</span>`;
+                } else {
+                    html += `<input type="number" data-answer="${half}">`;
+                }
+                html += '</div>';
+                
+                // Quarter top right (divided into two eighths)
+                html += '<div class="quarter-top-right">';
+                
+                // Eighth top left
+                html += '<div class="eighth-top-left">';
+                if (givenPosition === 0) {
+                    html += `<span class="given">${eighth}</span>`;
+                } else {
+                    html += `<input type="number" data-answer="${eighth}">`;
+                }
+                html += '</div>';
+                
+                // Eighth top right
+                html += '<div class="eighth-top-right">';
+                if (givenPosition === 1) {
+                    html += `<span class="given">${eighth}</span>`;
+                } else {
+                    html += `<input type="number" data-answer="${eighth}">`;
+                }
+                html += '</div>';
+                
+                html += '</div>'; // end quarter-top-right
+                
+                // Quarter bottom right
+                html += '<div class="quarter-bottom-right">';
+                if (givenPosition === 2) {
+                    html += `<span class="given">${quarter}</span>`;
+                } else {
+                    html += `<input type="number" data-answer="${quarter}">`;
+                }
+                html += '</div>';
+                
+                html += '</div>'; // end square
+                
+                container.innerHTML = html;
+                grid.appendChild(container);
+            }
+        }
+        
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            let allCorrect = true;
+            let answered = 0;
+            
+            inputs.forEach(input => {
+                if (input.value === '') {
+                    return;
+                }
+                
+                answered++;
+                const userAnswer = parseFloat(input.value);
+                const correctAnswer = parseFloat(input.dataset.answer);
+                
+                if (userAnswer === correctAnswer) {
+                    input.classList.remove('incorrect');
+                    input.classList.add('correct');
+                } else {
+                    input.classList.remove('correct');
+                    input.classList.add('incorrect');
+                    allCorrect = false;
+                }
+            });
+            
+            const feedback = document.getElementById('feedback');
+            if (answered === 0) {
+                feedback.textContent = 'Please fill in some answers first!';
+                feedback.style.color = '#856404';
+            } else if (allCorrect && answered === inputs.length) {
+                feedback.textContent = '🎉 Perfect! All answers are correct!';
+                feedback.style.color = '#28a745';
+            } else if (allCorrect) {
+                feedback.textContent = '✓ Good so far! Keep going!';
+                feedback.style.color = '#28a745';
+            } else {
+                feedback.textContent = 'Some answers need fixing. Try again!';
+                feedback.style.color = '#dc3545';
+            }
+        }
+        
+        function resetPuzzle() {
+            generatePuzzles();
+            document.getElementById('feedback').textContent = '';
+        }
+        
+        // Allow Enter key to check answers
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswers();
+            }
+        });
+        
+        // Generate initial puzzles on load
+        generatePuzzles();
+    </script>
+</body>
+</html>
